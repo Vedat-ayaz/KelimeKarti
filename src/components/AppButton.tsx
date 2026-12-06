@@ -1,10 +1,56 @@
-import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text } from 'react-native';
 import { useAppColors } from '../theme/colors';
+import { DISABLED_OPACITY, PRESSED_OPACITY, RADIUS } from '../theme/layout';
+import { display } from '../theme/type';
 
-export function AppButton({ title, onPress, variant = 'primary', disabled = false, icon }: { title: string; onPress(): void; variant?: 'primary' | 'success' | 'danger' | 'secondary'; disabled?: boolean; icon?: keyof typeof Ionicons.glyphMap }) {
-  const colors = useAppColors(); const color = variant === 'success' ? colors.success : variant === 'danger' ? colors.danger : colors.primary;
-  const foreground = variant === 'secondary' ? colors.text : '#FFFFFF';
-  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.button, { backgroundColor: variant === 'secondary' ? colors.surface : color, borderColor: variant === 'secondary' ? colors.border : color, opacity: disabled ? 0.45 : pressed ? 0.82 : 1 }]}><View style={styles.content}>{icon ? <Ionicons name={icon} size={19} color={foreground} /> : null}<Text style={[styles.text, { color: foreground }]}>{title}</Text></View></Pressable>;
+const PRESSED_SCALE = 0.98;
+
+type Variant = 'primary' | 'success' | 'danger' | 'secondary';
+
+export function AppButton({
+  title,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+}: {
+  title: string;
+  onPress(): void;
+  variant?: Variant;
+  disabled?: boolean;
+}) {
+  const c = useAppColors();
+  const look = {
+    primary: { bg: c.primary, fg: c.onPrimary },
+    success: { bg: c.success, fg: '#FFFFFF' },
+    danger: { bg: c.paper, fg: c.danger },
+    secondary: { bg: c.paper, fg: c.text },
+  }[variant];
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: look.bg,
+          opacity: disabled ? DISABLED_OPACITY : pressed ? PRESSED_OPACITY : 1,
+          transform: [{ scale: pressed ? PRESSED_SCALE : 1 }],
+        },
+      ]}
+    >
+      <Text style={[styles.text, { color: look.fg }]}>{title}</Text>
+    </Pressable>
+  );
 }
-const styles = StyleSheet.create({ button: { minHeight: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 20, borderWidth: 1 }, content: { flexDirection: 'row', alignItems: 'center', gap: 8 }, text: { fontSize: 16, fontWeight: '700', letterSpacing: -0.15 } });
+const styles = StyleSheet.create({
+  button: {
+    minHeight: 58,
+    borderRadius: RADIUS.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 20,
+  },
+  text: { fontFamily: display.bold, fontSize: 17 },
+});

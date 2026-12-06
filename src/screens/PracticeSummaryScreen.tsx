@@ -1,14 +1,96 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import { Ionicons } from '@expo/vector-icons';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '../components/AppButton';
-import { AppCard } from '../components/AppCard';
 import { strings } from '../constants/appStrings';
 import { RootStackParamList } from '../navigation/types';
 import { usePracticeStore } from '../stores/usePracticeStore';
 import { useWordsStore } from '../stores/useWordsStore';
 import { useAppColors } from '../theme/colors';
+import { RADIUS, SCREEN_PADDING } from '../theme/layout';
+import { display } from '../theme/type';
+import { screenText } from './screenText';
+
 type Props = NativeStackScreenProps<RootStackParamList, 'PracticeSummary'>;
-export function PracticeSummaryScreen({ navigation, route }: Props) { const c = useAppColors(); const words = useWordsStore((s) => s.words); const includeLearned = useWordsStore((s) => s.includeLearned); const start = usePracticeStore((s) => s.start); const remaining = words.filter((w) => !w.isLearned).length; const rows = [[strings.shown, route.params.shown], [strings.known, route.params.known], [strings.unknown, route.params.unknown], [strings.remaining, remaining]] as const; const restart = () => { const pool = words.filter((w) => includeLearned || !w.isLearned); if (!pool.length) { navigation.popToTop(); return; } start(words, includeLearned); navigation.replace('Practice'); }; return <SafeAreaView edges={['bottom']} style={[styles.safe, { backgroundColor: c.background }]}><View style={styles.center}><View style={[styles.icon, { backgroundColor: c.successSoft }]}><Ionicons name="checkmark" size={30} color={c.success} /></View><Text style={[styles.title, { color: c.text }]}>Tekrar tamamlandı</Text><Text style={[styles.subtitle, { color: c.muted }]}>Bugünkü çalışmanın kısa özeti</Text><AppCard>{rows.map(([label, value]) => <View key={label} style={[styles.row, { borderBottomColor: c.border }]}><Text style={{ color: c.muted }}>{label}</Text><Text style={[styles.value, { color: c.text }]}>{value}</Text></View>)}</AppCard></View><View style={styles.actions}><AppButton title={strings.startPractice} icon="refresh" onPress={restart} /><AppButton title={strings.backHome} variant="secondary" onPress={() => navigation.popToTop()} /></View></SafeAreaView>; }
-const styles = StyleSheet.create({ safe: { flex: 1, padding: 18 }, center: { flex: 1, justifyContent: 'center' }, icon: { width: 60, height: 60, borderRadius: 20, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 18 }, title: { textAlign: 'center', fontSize: 27, fontWeight: '700', letterSpacing: -0.6 }, subtitle: { textAlign: 'center', fontSize: 14, marginTop: 7, marginBottom: 24 }, row: { minWidth: 260, flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 15, borderBottomWidth: StyleSheet.hairlineWidth }, value: { fontSize: 18, fontWeight: '700' }, actions: { gap: 10 } });
+
+export function PracticeSummaryScreen({ navigation, route }: Props) {
+  const c = useAppColors();
+  const words = useWordsStore((s) => s.words);
+  const includeLearned = useWordsStore((s) => s.includeLearned);
+  const start = usePracticeStore((s) => s.start);
+  const remaining = words.filter((w) => !w.isLearned).length;
+  const { shown, known, unknown } = route.params;
+  const summaryRows = [
+    [strings.unknown, unknown],
+    [strings.remaining, remaining],
+  ] as const;
+  const restart = () => {
+    const pool = words.filter((w) => includeLearned || !w.isLearned);
+    if (!pool.length) {
+      navigation.popToTop();
+      return;
+    }
+    start(words, includeLearned);
+    navigation.replace('Practice');
+  };
+  const hero = c.tiles[known >= shown / 2 ? 1 : 0];
+  return (
+    <SafeAreaView edges={['bottom']} style={[styles.safe, { backgroundColor: c.background }]}>
+      <View style={styles.center}>
+        <View style={[styles.hero, { backgroundColor: hero.bg }]}>
+          <Text style={[styles.title, { color: hero.fg }]}>{screenText.practiceDone}</Text>
+          <Text
+            accessibilityLabel={`${shown} kartın ${known} tanesi ${strings.known.toLowerCase()}`}
+            style={[styles.score, { color: hero.fg }]}
+          >
+            {known}
+            <Text style={styles.scoreTotal}> / {shown}</Text>
+          </Text>
+          <Text style={[styles.scoreLabel, { color: hero.fg }]}>{strings.known.toLowerCase()}</Text>
+        </View>
+        <View style={styles.rows}>
+          {summaryRows.map(([label, value]) => (
+            <View key={label} style={[styles.row, { backgroundColor: c.paper }]}>
+              <Text style={[styles.rowLabel, { color: c.muted }]}>{label}</Text>
+              <Text style={[styles.value, { color: c.text }]}>{value}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+      <View style={styles.actions}>
+        <AppButton title={strings.startPractice} onPress={restart} />
+        <AppButton
+          title={strings.backHome}
+          variant="secondary"
+          onPress={() => navigation.popToTop()}
+        />
+      </View>
+    </SafeAreaView>
+  );
+}
+const styles = StyleSheet.create({
+  safe: { flex: 1, paddingHorizontal: SCREEN_PADDING, paddingBottom: 12 },
+  center: { flex: 1, justifyContent: 'center', gap: 14 },
+  hero: { borderRadius: RADIUS.card + 6, padding: 28, overflow: 'hidden' },
+  title: { fontFamily: display.bold, fontSize: 18, opacity: 0.9 },
+  score: {
+    fontFamily: display.heavy,
+    fontSize: 96,
+    lineHeight: 104,
+    letterSpacing: -4,
+    marginTop: 8,
+  },
+  scoreTotal: { opacity: 0.55 },
+  scoreLabel: { fontFamily: display.bold, fontSize: 20, opacity: 0.9 },
+  rows: { gap: 10 },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: 20,
+    borderRadius: RADIUS.control + 4,
+  },
+  rowLabel: { fontSize: 16 },
+  value: { fontFamily: display.heavy, fontSize: 26 },
+  actions: { gap: 10 },
+});

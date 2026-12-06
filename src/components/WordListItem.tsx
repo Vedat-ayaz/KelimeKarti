@@ -1,8 +1,106 @@
 import { Ionicons } from '@expo/vector-icons';
+import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Word } from '../domain/entities/Word';
-import { useAppColors } from '../theme/colors';
-import { AppCard } from './AppCard';
-import { LearnedBadge } from './LearnedBadge';
-export function WordListItem({ word, onEdit, onDelete, onToggle }: { word: Word; onEdit(): void; onDelete(): void; onToggle(): void }) { const c = useAppColors(); return <AppCard><View style={styles.row}><Pressable onPress={onToggle} hitSlop={8} style={[styles.status, { backgroundColor: word.isLearned ? c.successSoft : c.surfaceMuted }]}><Ionicons name={word.isLearned ? 'checkmark' : 'ellipse-outline'} size={18} color={word.isLearned ? c.success : c.muted} /></Pressable><View style={styles.content}><Text numberOfLines={2} style={[styles.term, { color: c.text }]}>{word.term}</Text><Text numberOfLines={2} style={[styles.translation, { color: c.muted }]}>{word.translation}</Text><LearnedBadge learned={word.isLearned} onPress={onToggle} /></View><View style={styles.actions}><Pressable accessibilityLabel="Düzenle" onPress={onEdit} hitSlop={10} style={[styles.iconButton, { backgroundColor: c.surfaceMuted }]}><Ionicons name="pencil-outline" size={17} color={c.text} /></Pressable><Pressable accessibilityLabel="Sil" onPress={onDelete} hitSlop={10} style={styles.iconButton}><Ionicons name="trash-outline" size={18} color={c.danger} /></Pressable></View></View></AppCard>; }
-const styles = StyleSheet.create({ row: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' }, status: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center' }, content: { flex: 1, alignItems: 'flex-start', gap: 7 }, actions: { gap: 7, alignItems: 'center' }, term: { fontSize: 18, fontWeight: '700', letterSpacing: -0.25 }, translation: { fontSize: 14, lineHeight: 20 }, iconButton: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center' } });
+import { tileFor, useAppColors } from '../theme/colors';
+import { HIT_SLOP, RADIUS } from '../theme/layout';
+import { display } from '../theme/type';
+
+const CHECK_ICON_SIZE = 16;
+const DELETE_ICON_SIZE = 20;
+const LEARNED_OPACITY = 0.45;
+
+type Props = {
+  word: Word;
+  onEdit(id: string): void;
+  onDelete(id: string): void;
+  onToggle(id: string): void;
+};
+
+function WordListItemBase({ word, onEdit, onDelete, onToggle }: Props) {
+  const c = useAppColors();
+  const { id, term, translation, isLearned } = word;
+  const tile = tileFor(c, id);
+  return (
+    <View style={[styles.row, { backgroundColor: c.paper }]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${term}, düzenle`}
+        onPress={() => onEdit(id)}
+        style={styles.main}
+      >
+        <View
+          style={[
+            styles.tile,
+            { backgroundColor: tile.bg, opacity: isLearned ? LEARNED_OPACITY : 1 },
+          ]}
+        >
+          <Text style={[styles.initial, { color: tile.fg }]}>
+            {term.trim().charAt(0).toLocaleUpperCase('tr-TR')}
+          </Text>
+        </View>
+        <View style={styles.content}>
+          <Text numberOfLines={2} style={[styles.term, { color: isLearned ? c.muted : c.text }]}>
+            {term}
+          </Text>
+          <Text numberOfLines={2} style={[styles.translation, { color: c.muted }]}>
+            {translation}
+          </Text>
+        </View>
+      </Pressable>
+      <Pressable
+        accessibilityRole="checkbox"
+        accessibilityLabel={`${term}, ${isLearned ? 'öğrenildi' : 'öğrenilmedi'}`}
+        accessibilityState={{ checked: isLearned }}
+        onPress={() => onToggle(id)}
+        hitSlop={HIT_SLOP}
+        style={[
+          styles.check,
+          {
+            borderColor: isLearned ? c.success : c.border,
+            backgroundColor: isLearned ? c.success : 'transparent',
+          },
+        ]}
+      >
+        {isLearned ? <Ionicons name="checkmark" size={CHECK_ICON_SIZE} color="#FFFFFF" /> : null}
+      </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${term}, sil`}
+        onPress={() => onDelete(id)}
+        hitSlop={HIT_SLOP}
+        style={styles.delete}
+      >
+        <Ionicons name="trash-outline" size={DELETE_ICON_SIZE} color={c.muted} />
+      </Pressable>
+    </View>
+  );
+}
+
+export const WordListItem = memo(WordListItemBase);
+
+const styles = StyleSheet.create({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 12,
+    marginBottom: 10,
+    borderRadius: RADIUS.control + 4,
+  },
+  main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14 },
+  tile: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  initial: { fontFamily: display.heavy, fontSize: 24 },
+  content: { flex: 1, gap: 1 },
+  term: { fontFamily: display.bold, fontSize: 19 },
+  translation: { fontSize: 15, lineHeight: 20 },
+  check: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  delete: { padding: 4 },
+});
