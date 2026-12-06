@@ -2,6 +2,7 @@ import { Word } from '../domain/entities/Word';
 import {
   ADVANCE_MS,
   createWidgetState,
+  DEFAULT_WIDGET_LABELS,
   parseWidgetState,
   refreshWidgetState,
   tapWidgetState,
@@ -14,6 +15,7 @@ const base: WidgetState = {
     { term: 'a', translation: 'A' },
     { term: 'b', translation: 'B' },
   ],
+  labels: DEFAULT_WIDGET_LABELS,
   index: 0,
   revealed: false,
   changedAt: 0,
@@ -24,6 +26,7 @@ describe('widgetState', () => {
     const s = createWidgetState(
       Array.from({ length: 50 }, (_, i) => word(i)),
       5,
+      DEFAULT_WIDGET_LABELS,
     );
     expect(s.words).toHaveLength(30);
     expect(s.changedAt).toBe(5);

@@ -45,7 +45,7 @@ export function PracticeSummaryScreen({ navigation, route }: Props) {
         <View style={[styles.hero, { backgroundColor: hero.bg }]}>
           <Text style={[styles.title, { color: hero.fg }]}>{screenText.practiceDone}</Text>
           <Text
-            accessibilityLabel={`${shown} kartın ${known} tanesi ${strings.known.toLowerCase()}`}
+            accessibilityLabel={screenText.scoreLabel(shown, known)}
             style={[styles.score, { color: hero.fg }]}
           >
             {known}

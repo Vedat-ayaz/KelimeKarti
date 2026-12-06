@@ -5,7 +5,13 @@ import {
   requestWidgetUpdate,
   type WidgetTaskHandlerProps,
 } from 'react-native-android-widget';
-import { parseWidgetState, refreshWidgetState, tapWidgetState, WidgetState } from './widgetState';
+import {
+  DEFAULT_WIDGET_LABELS,
+  parseWidgetState,
+  refreshWidgetState,
+  tapWidgetState,
+  WidgetState,
+} from './widgetState';
 
 const WIDGET_NAME = 'WordWidget';
 const STATE_KEY = '@cardmemo/androidWidget';
@@ -23,7 +29,13 @@ const TILES: Tile[] = [
 ];
 
 const MOSAIC_SLOTS = 12;
-const EMPTY: WidgetState = { words: [], index: 0, revealed: false, changedAt: 0 };
+const EMPTY: WidgetState = {
+  words: [],
+  labels: DEFAULT_WIDGET_LABELS,
+  index: 0,
+  revealed: false,
+  changedAt: 0,
+};
 
 const loadWidgetState = async (): Promise<WidgetState> => {
   try {
@@ -51,11 +63,11 @@ const WordWidgetView = ({ state }: { state: WidgetState }) => {
     return (
       <FlexWidget clickAction="OPEN_APP" style={{ ...base, backgroundColor: SAFFRON.bg }}>
         <TextWidget
-          text="Kelime yok"
+          text={state.labels.emptyTitle}
           style={{ fontSize: 24, fontWeight: '800', color: SAFFRON.fg }}
         />
         <TextWidget
-          text="Uygulamadan kelime ekle"
+          text={state.labels.emptyBody}
           style={{ fontSize: 14, color: SAFFRON.fg, marginTop: 6 }}
         />
       </FlexWidget>
@@ -101,7 +113,7 @@ const WordWidgetView = ({ state }: { state: WidgetState }) => {
           }}
         >
           <TextWidget
-            text={revealed ? word.translation : 'Türkçesi için dokun'}
+            text={revealed ? word.translation : state.labels.hint}
             maxLines={1}
             style={{
               fontSize: revealed ? 22 : 13,

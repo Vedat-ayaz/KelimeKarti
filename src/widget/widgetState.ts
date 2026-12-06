@@ -2,14 +2,21 @@ import { Word } from '../domain/entities/Word';
 import { shuffle } from '../utils/shuffle';
 
 export type WidgetWord = { term: string; translation: string };
+export type WidgetLabels = { hint: string; emptyTitle: string; emptyBody: string };
 export type WidgetState = {
   words: WidgetWord[];
+  labels: WidgetLabels;
   index: number;
   revealed: boolean;
   changedAt: number;
 };
 
 export const MAX_WIDGET_WORDS = 30;
+export const DEFAULT_WIDGET_LABELS: WidgetLabels = {
+  hint: 'Tap for the translation',
+  emptyTitle: 'No words',
+  emptyBody: 'Add words in the app',
+};
 const MAX_WIDGET_TEXT = 200;
 export const ADVANCE_MS = 30 * 60 * 1000;
 
@@ -21,9 +28,11 @@ export const pickWidgetWords = (words: Word[], random: () => number): WidgetWord
 export const createWidgetState = (
   words: Word[],
   now: number,
+  labels: WidgetLabels,
   random: () => number = Math.random,
 ): WidgetState => ({
   words: pickWidgetWords(words, random),
+  labels,
   index: 0,
   revealed: false,
   changedAt: now,
@@ -55,6 +64,17 @@ export const refreshWidgetState = (state: WidgetState, now: number): WidgetState
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const toLabels = (value: unknown): WidgetLabels => {
+  if (!isRecord(value)) return DEFAULT_WIDGET_LABELS;
+  const read = (key: keyof WidgetLabels): string => {
+    const text = value[key];
+    return typeof text === 'string' && text
+      ? text.slice(0, MAX_WIDGET_TEXT)
+      : DEFAULT_WIDGET_LABELS[key];
+  };
+  return { hint: read('hint'), emptyTitle: read('emptyTitle'), emptyBody: read('emptyBody') };
+};
+
 const toWidgetWord = (value: unknown): WidgetWord | null => {
   if (!isRecord(value)) return null;
   const { term, translation } = value;
@@ -75,6 +95,7 @@ export const parseWidgetState = (value: unknown): WidgetState | null => {
   const { index, revealed, changedAt } = value;
   return {
     words,
+    labels: toLabels(value.labels),
     index:
       typeof index === 'number' && Number.isInteger(index) && index >= 0 && index < words.length
         ? index

@@ -13,7 +13,7 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "buildNumber": "2"
+      "buildNumber": "3"
     },
     "android": {
       "adaptiveIcon": {
@@ -37,8 +37,8 @@
           "widgets": [
             {
               "name": "WordWidget",
-              "displayName": "Kelime Kartı",
-              "description": "Rastgele bir kelime gösterir; dokununca Türkçesini açar.",
+              "displayName": "CardMemo",
+              "description": "Shows a word. Tap to reveal the translation.",
               "supportedFamilies": [
                 "systemSmall",
                 "systemMedium",
@@ -55,8 +55,8 @@
           "widgets": [
             {
               "name": "WordWidget",
-              "label": "Kelime Kartı",
-              "description": "Rastgele bir kelime gösterir; dokununca Türkçesini açar.",
+              "label": "CardMemo",
+              "description": "Shows a word. Tap to reveal the translation.",
               "minWidth": "140dp",
               "minHeight": "140dp",
               "targetCellWidth": 2,

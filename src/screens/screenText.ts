@@ -1,23 +1,3 @@
-export const screenText = {
-  noResultsTitle: 'Sonuç bulunamadı',
-  noResultsBody: 'Arama veya filtreyi değiştirmeyi deneyin.',
-  cardCount: (count: number) => `${count} kart`,
-  loadFailed: 'Kelimeler yüklenemedi',
-  cardNotFoundTitle: 'Kart bulunamadı',
-  cardNotFoundBody: 'Ana ekrana dönüp tekrar başlatın.',
-  knownVerdict: 'Bildin',
-  unknownVerdict: 'Bilemedin',
-  practiceDone: 'Tekrar tamamlandı',
-  progress: 'İlerleme',
-  packsTitle: 'Kelime Paketleri',
-  packsSub: 'A1 – B2 seviyeleri',
-  packAmountTitle: 'Bir seferde kaç kelime?',
-  packAll: 'Tümü',
-  packDone: 'Eklendi',
-  packSoon: 'Yakında',
-  packCredit:
-    'Kelime listesi: CEFR-J Vocabulary Profile (Tono Lab, Tokyo Üniversitesi). Türkçe karşılıklar bu uygulama için hazırlanmıştır.',
-  packProgress: (added: number, total: number) => `${added} / ${total} kelime`,
-  packAdded: (count: number) => `${count} kelime eklendi`,
-  packAddLabel: (count: number) => `${count} kelime ekle`,
-} as const;
+import { messages } from '../i18n';
+
+export const screenText = messages.screen;

@@ -5,6 +5,9 @@ import { strings } from '../../constants/appStrings';
 import { LIMITS } from '../../constants/limits';
 import { loadPack, PACKS, PackInfo, PackLevel } from '../../data/wordPacks';
 import { WordDraft } from '../../domain/entities/Word';
+import { messages } from '../../i18n';
+import { LANGUAGE_NAMES, PACK_LANGUAGES } from '../../i18n/languages';
+import { useSettingsStore } from '../../stores/useSettingsStore';
 import { useWordsStore } from '../../stores/useWordsStore';
 import { useAppColors } from '../../theme/colors';
 import { PRESSED_OPACITY, RADIUS, SCREEN_PADDING } from '../../theme/layout';
@@ -24,6 +27,10 @@ export function WordPacksScreen() {
   const c = useAppColors();
   const words = useWordsStore((s) => s.words);
   const addWords = useWordsStore((s) => s.addWords);
+  const nativeLanguage = useSettingsStore((s) => s.nativeLanguage);
+  const setNativeLanguage = useSettingsStore((s) => s.setNativeLanguage);
+  // Dil seçilmeden de sayılar görünsün; ekleme ise dil seçilince açılır.
+  const language = nativeLanguage ?? PACK_LANGUAGES[0];
   const [amount, setAmount] = useState<Amount>(25);
   const [busy, setBusy] = useState<PackLevel | null>(null);
   // State güncellemesi bir sonraki render'a kadar görünmez; çift dokunuşu ref ile engelle.
@@ -35,15 +42,15 @@ export function WordPacksScreen() {
     const have = new Set(words.map((word) => normalizeText(word.term)));
     const result = {} as Record<PackLevel, Progress>;
     for (const { level } of PACKS) {
-      const all = loadPack(level);
+      const all = loadPack(level, language);
       const missing = all.filter((draft) => !have.has(normalizeText(draft.term)));
       result[level] = { total: all.length, added: all.length - missing.length, missing };
     }
     return result;
-  }, [words]);
+  }, [words, language]);
 
   const add = async (pack: PackInfo) => {
-    if (adding.current) return;
+    if (adding.current || !nativeLanguage) return;
     const { missing } = progress[pack.level];
     const picked = (amount === Infinity ? missing : shuffle(missing).slice(0, amount)).slice(
       0,
@@ -69,6 +76,29 @@ export function WordPacksScreen() {
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
     >
+      <Text style={[styles.lead, { color: c.text }]}>{screenText.packLanguageTitle}</Text>
+      <View style={styles.chips}>
+        {PACK_LANGUAGES.map((value) => {
+          const active = value === nativeLanguage;
+          return (
+            <Pressable
+              key={value}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              onPress={() => {
+                void setNativeLanguage(value);
+                setJustAdded({});
+              }}
+              style={[styles.chip, { backgroundColor: active ? c.text : c.paper }]}
+            >
+              <Text style={[styles.chipText, { color: active ? c.background : c.text }]}>
+                {LANGUAGE_NAMES[value]}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+
       <Text style={[styles.lead, { color: c.text }]}>{screenText.packAmountTitle}</Text>
       <View style={styles.chips}>
         {AMOUNTS.map((value) => {
@@ -96,7 +126,7 @@ export function WordPacksScreen() {
           progress={progress[pack.level]}
           amount={amount}
           busy={busy === pack.level}
-          locked={busy !== null || free === 0}
+          locked={busy !== null || free === 0 || !nativeLanguage}
           free={free}
           lastAdded={justAdded[pack.level]}
           onAdd={() => {
@@ -142,8 +172,8 @@ function PackCard({
       <View style={styles.cardTop}>
         <Text style={[styles.code, { color: tile.fg }]}>{pack.code}</Text>
         <View style={styles.cardTitles}>
-          <Text style={[styles.name, { color: tile.fg }]}>{pack.name}</Text>
-          <Text style={[styles.hint, { color: tile.fg }]}>{pack.hint}</Text>
+          <Text style={[styles.name, { color: tile.fg }]}>{messages.packs[pack.level].name}</Text>
+          <Text style={[styles.hint, { color: tile.fg }]}>{messages.packs[pack.level].hint}</Text>
         </View>
       </View>
       <View style={styles.mosaic}>
@@ -189,7 +219,7 @@ function PackCard({
 const styles = StyleSheet.create({
   content: { paddingHorizontal: SCREEN_PADDING, paddingBottom: 40, gap: 14 },
   lead: { fontFamily: display.bold, fontSize: 17, marginTop: 4 },
-  chips: { flexDirection: 'row', gap: 8, marginBottom: 6 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
   chip: { paddingHorizontal: 18, height: 40, borderRadius: RADIUS.pill, justifyContent: 'center' },
   chipText: { fontFamily: display.bold, fontSize: 15 },
   card: { borderRadius: RADIUS.card, padding: 20, gap: 16, overflow: 'hidden' },

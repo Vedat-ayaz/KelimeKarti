@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Word } from '../domain/entities/Word';
+import { messages } from '../i18n';
 import { tileFor, useAppColors } from '../theme/colors';
 import { HIT_SLOP, RADIUS } from '../theme/layout';
 import { display } from '../theme/type';
@@ -25,7 +26,7 @@ function WordListItemBase({ word, onEdit, onDelete, onToggle }: Props) {
     <View style={[styles.row, { backgroundColor: c.paper }]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${term}, düzenle`}
+        accessibilityLabel={messages.screen.editLabel(term)}
         onPress={() => onEdit(id)}
         style={styles.main}
       >
@@ -50,7 +51,7 @@ function WordListItemBase({ word, onEdit, onDelete, onToggle }: Props) {
       </Pressable>
       <Pressable
         accessibilityRole="checkbox"
-        accessibilityLabel={`${term}, ${isLearned ? 'öğrenildi' : 'öğrenilmedi'}`}
+        accessibilityLabel={messages.screen.learnedLabel(term, isLearned)}
         accessibilityState={{ checked: isLearned }}
         onPress={() => onToggle(id)}
         hitSlop={HIT_SLOP}

@@ -27,15 +27,21 @@ import {
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
 
-import type { WidgetWord } from './widgetState';
+import type { WidgetLabels, WidgetWord } from './widgetState';
 
-export type WordWidgetProps = { words: WidgetWord[]; index: number; revealed: boolean };
+export type WordWidgetProps = {
+  words: WidgetWord[];
+  labels: WidgetLabels;
+  index: number;
+  revealed: boolean;
+};
 
 // 'widget' işlevi widget sürecinde ayrı bir JS bağlamında çalışır: dış kapsamdaki hiçbir
 // değişkene erişemez, bu yüzden tüm yardımcılar işlevin içinde tanımlıdır.
 const layout = (props: WordWidgetProps, env: { colorScheme?: string; widgetFamily?: string }) => {
   'widget';
   const family = env.widgetFamily || '';
+  const labels = props.labels || { hint: '', emptyTitle: '', emptyBody: '' };
   const small = family === 'systemSmall';
   const fill = frame({ maxWidth: 10000, maxHeight: 10000, alignment: 'topLeading' });
 
@@ -72,10 +78,10 @@ const layout = (props: WordWidgetProps, env: { colorScheme?: string; widgetFamil
           foregroundStyle(saffron.fg),
         ]}
       >
-        Kelime yok
+        {labels.emptyTitle}
       </Text>
       <Text modifiers={[font({ size: 14 }), foregroundStyle(saffron.fg), opacity(0.8)]}>
-        Uygulamadan kelime ekle
+        {labels.emptyBody}
       </Text>
     </VStack>
   );
@@ -110,7 +116,7 @@ const layout = (props: WordWidgetProps, env: { colorScheme?: string; widgetFamil
               minimumScaleFactor(0.6),
             ]}
           >
-            {props.revealed ? current.translation : 'Türkçesi için dokun'}
+            {props.revealed ? current.translation : labels.hint}
           </Text>
         </VStack>
       </Button>
@@ -176,7 +182,7 @@ const layout = (props: WordWidgetProps, env: { colorScheme?: string; widgetFamil
             minimumScaleFactor(0.5),
           ]}
         >
-          {props.revealed ? current.translation : 'Türkçesi için dokun'}
+          {props.revealed ? current.translation : labels.hint}
         </Text>
         <Spacer />
         {props.revealed ? (
@@ -250,7 +256,7 @@ const layout = (props: WordWidgetProps, env: { colorScheme?: string; widgetFamil
       accessoryView(word)
     ) : (
       <Text modifiers={[font({ size: 13, weight: 'semibold' }), lineLimit(2)]}>
-        Uygulamadan kelime ekle
+        {labels.emptyBody}
       </Text>
     );
   }
