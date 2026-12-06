@@ -12,11 +12,13 @@
       "bundleIdentifier": "com.vedat44.cardmemo",
       "config": {
         "usesNonExemptEncryption": false
-      }
+      },
+      "buildNumber": "2"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F5F7FA"
+        "backgroundColor": "#F5F7FA",
+        "foregroundImage": "./assets/icon.png"
       },
       "package": "com.vedat44.cardmemo",
       "allowBackup": false,
@@ -25,7 +27,8 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW",
         "android.permission.VIBRATE"
-      ]
+      ],
+      "versionCode": 1
     },
     "plugins": [
       [
@@ -66,6 +69,7 @@
       ],
       "./plugins/withSceneLifecycle",
       "expo-font"
-    ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }

@@ -1,4 +1,5 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '../components/AppButton';
@@ -9,6 +10,7 @@ import { useWordsStore } from '../stores/useWordsStore';
 import { useAppColors } from '../theme/colors';
 import { RADIUS, SCREEN_PADDING } from '../theme/layout';
 import { display } from '../theme/type';
+import { maybeRequestReview } from '../utils/reviewPrompt';
 import { screenText } from './screenText';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PracticeSummary'>;
@@ -20,6 +22,9 @@ export function PracticeSummaryScreen({ navigation, route }: Props) {
   const start = usePracticeStore((s) => s.start);
   const remaining = words.filter((w) => !w.isLearned).length;
   const { shown, known, unknown } = route.params;
+  useEffect(() => {
+    void maybeRequestReview(shown > 0 && known >= shown / 2);
+  }, [shown, known]);
   const summaryRows = [
     [strings.unknown, unknown],
     [strings.remaining, remaining],
