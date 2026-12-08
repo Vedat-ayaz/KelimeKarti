@@ -70,7 +70,6 @@
           ]
         }
       ],
-      "./plugins/withSceneLifecycle",
       "expo-font"
     ],
     "icon": "./assets/icon.png"

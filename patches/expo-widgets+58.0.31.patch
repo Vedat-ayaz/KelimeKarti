@@ -1,8 +1,8 @@
 diff --git a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift b/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
-index 972fa4f..46b796d 100644
+index 1730fff..fc553bd 100644
 --- a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
 +++ b/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
-@@ -28,6 +28,8 @@ struct WidgetUserInteraction: AppIntent {
+@@ -27,6 +27,8 @@ struct WidgetUserInteraction: AppIntent {
    // title is not used for non-discoverable intents, but it is required
    static var title: LocalizedStringResource = "User Interaction"
    static var isDiscoverable: Bool = false
