@@ -11,6 +11,7 @@ export type WordFilter = 'all' | 'unlearned' | 'learned';
 type State = {
   words: Word[];
   isLoading: boolean;
+  hasLoaded: boolean;
   error?: string;
   searchQuery: string;
   filter: WordFilter;
@@ -59,6 +60,7 @@ export const useWordsStore = create<State>((set, get) => {
   return {
     words: [],
     isLoading: false,
+    hasLoaded: false,
     searchQuery: '',
     filter: 'all',
     includeLearned: false,
@@ -66,7 +68,7 @@ export const useWordsStore = create<State>((set, get) => {
       set({ isLoading: true, error: undefined });
       const run = queue.then(async () => {
         try {
-          set({ words: await wordRepository.getAll(), isLoading: false });
+          set({ words: await wordRepository.getAll(), isLoading: false, hasLoaded: true });
         } catch {
           // Mevcut listeyi koru: boş listeye düşmek sonraki yazmada veriyi silerdi.
           set({ isLoading: false, error: strings.loadFailed });

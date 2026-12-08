@@ -3,4 +3,5 @@ export const STORAGE_KEYS = {
   wordsBackup: '@cardmemo/words.backup',
   reviewSessions: '@cardmemo/reviewSessions',
   nativeLanguage: '@cardmemo/nativeLanguage',
+  packAmount: '@cardmemo/packAmount',
 } as const;

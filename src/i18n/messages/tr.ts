@@ -54,9 +54,14 @@ export const tr = {
     practiceDone: 'Tekrar tamamlandı',
     progress: 'İlerleme',
     editLabel: (term: string) => `${term}, düzenle`,
+    deleteLabel: (term: string) => `${term}, sil`,
+    learnedProgress: (learned: number, total: number) =>
+      `${total} kelimeden ${learned} tanesi öğrenildi`,
     learnedLabel: (term: string, learned: boolean) =>
       `${term}, ${learned ? 'öğrenildi' : 'öğrenilmedi'}`,
     scoreLabel: (shown: number, known: number) => `${shown} kartın ${known} tanesi bilindi`,
+    settingsTitle: 'Ayarlar',
+    packChooseLanguage: 'Çeviri dilini seç',
     packsTitle: 'Kelime Paketleri',
     packsSub: 'A1 – B2 seviyeleri',
     packAmountTitle: 'Bir seferde kaç kelime?',

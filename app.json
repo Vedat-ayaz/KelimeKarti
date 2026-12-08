@@ -13,7 +13,10 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "buildNumber": "4"
+      "buildNumber": "5",
+      "infoPlist": {
+        "CFBundleLocalizations": ["en", "tr", "pt", "es", "de", "fr"]
+      }
     },
     "android": {
       "adaptiveIcon": {

@@ -1,6 +1,6 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '../components/AppButton';
 import { strings } from '../constants/appStrings';
@@ -41,7 +41,7 @@ export function PracticeSummaryScreen({ navigation, route }: Props) {
   const hero = c.tiles[known >= shown / 2 ? 1 : 0];
   return (
     <SafeAreaView edges={['bottom']} style={[styles.safe, { backgroundColor: c.background }]}>
-      <View style={styles.center}>
+      <ScrollView style={styles.scroll} contentContainerStyle={styles.center}>
         <View style={[styles.hero, { backgroundColor: hero.bg }]}>
           <Text style={[styles.title, { color: hero.fg }]}>{screenText.practiceDone}</Text>
           <Text
@@ -61,7 +61,7 @@ export function PracticeSummaryScreen({ navigation, route }: Props) {
             </View>
           ))}
         </View>
-      </View>
+      </ScrollView>
       <View style={styles.actions}>
         <AppButton title={strings.startPractice} onPress={restart} />
         <AppButton
@@ -75,7 +75,8 @@ export function PracticeSummaryScreen({ navigation, route }: Props) {
 }
 const styles = StyleSheet.create({
   safe: { flex: 1, paddingHorizontal: SCREEN_PADDING, paddingBottom: 12 },
-  center: { flex: 1, justifyContent: 'center', gap: 14 },
+  scroll: { flex: 1 },
+  center: { flexGrow: 1, justifyContent: 'center', gap: 14, paddingVertical: 12 },
   hero: { borderRadius: RADIUS.card + 6, padding: 28, overflow: 'hidden' },
   title: { fontFamily: display.bold, fontSize: 18, opacity: 0.9 },
   score: {

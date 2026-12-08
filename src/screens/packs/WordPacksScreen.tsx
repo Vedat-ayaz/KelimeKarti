@@ -1,13 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
+import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMemo, useRef, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppButton } from '../../components/AppButton';
 import { strings } from '../../constants/appStrings';
 import { LIMITS } from '../../constants/limits';
 import { loadPack, PACKS, PackInfo, PackLevel } from '../../data/wordPacks';
 import { WordDraft } from '../../domain/entities/Word';
 import { messages } from '../../i18n';
-import { LANGUAGE_NAMES, PACK_LANGUAGES, PackLanguage } from '../../i18n/languages';
-import { useSettingsStore } from '../../stores/useSettingsStore';
+import { PACK_LANGUAGES } from '../../i18n/languages';
+import { RootStackParamList } from '../../navigation/types';
+import { PackAmount, useSettingsStore } from '../../stores/useSettingsStore';
 import { useWordsStore } from '../../stores/useWordsStore';
 import { useAppColors } from '../../theme/colors';
 import { PRESSED_OPACITY, RADIUS, SCREEN_PADDING } from '../../theme/layout';
@@ -16,30 +19,18 @@ import { shuffle } from '../../utils/shuffle';
 import { normalizeText } from '../../utils/validation';
 import { screenText } from '../screenText';
 
-const FLAGS: Record<PackLanguage, string> = {
-  tr: '🇹🇷',
-  pt: '🇧🇷',
-  es: '🇪🇸',
-  de: '🇩🇪',
-  fr: '🇫🇷',
-};
-
-const AMOUNTS = [25, 50, 100, Infinity] as const;
-type Amount = (typeof AMOUNTS)[number];
-
-const amountLabel = (amount: Amount) => (amount === Infinity ? screenText.packAll : `${amount}`);
-
 type Progress = { total: number; added: number; missing: WordDraft[] };
 
-export function WordPacksScreen() {
+type Props = NativeStackScreenProps<RootStackParamList, 'WordPacks'>;
+
+export function WordPacksScreen({ navigation }: Props) {
   const c = useAppColors();
   const words = useWordsStore((s) => s.words);
   const addWords = useWordsStore((s) => s.addWords);
   const nativeLanguage = useSettingsStore((s) => s.nativeLanguage);
-  const setNativeLanguage = useSettingsStore((s) => s.setNativeLanguage);
   // Dil seçilmeden de sayılar görünsün; ekleme ise dil seçilince açılır.
   const language = nativeLanguage ?? PACK_LANGUAGES[0];
-  const [amount, setAmount] = useState<Amount>(25);
+  const amount = useSettingsStore((s) => s.packAmount);
   const [busy, setBusy] = useState<PackLevel | null>(null);
   // State güncellemesi bir sonraki render'a kadar görünmez; çift dokunuşu ref ile engelle.
   const adding = useRef(false);
@@ -84,61 +75,12 @@ export function WordPacksScreen() {
       contentContainerStyle={styles.content}
       contentInsetAdjustmentBehavior="automatic"
     >
-      <Text style={[styles.lead, { color: c.text }]}>{screenText.packLanguageTitle}</Text>
-      <View style={styles.langGrid}>
-        {PACK_LANGUAGES.map((value) => {
-          const active = value === nativeLanguage;
-          return (
-            <Pressable
-              key={value}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => {
-                void setNativeLanguage(value);
-                setJustAdded({});
-              }}
-              style={({ pressed }) => [
-                styles.lang,
-                {
-                  backgroundColor: c.paper,
-                  borderColor: active ? c.text : c.border,
-                  opacity: pressed ? PRESSED_OPACITY : 1,
-                },
-              ]}
-            >
-              <Text style={styles.flag}>{FLAGS[value]}</Text>
-              <Text style={[styles.langName, { color: c.text }]} numberOfLines={1}>
-                {LANGUAGE_NAMES[value]}
-              </Text>
-              {active ? (
-                <View style={[styles.check, { backgroundColor: c.text }]}>
-                  <Ionicons name="checkmark" size={13} color={c.background} />
-                </View>
-              ) : null}
-            </Pressable>
-          );
-        })}
-      </View>
-
-      <Text style={[styles.lead, { color: c.text }]}>{screenText.packAmountTitle}</Text>
-      <View style={[styles.segment, { backgroundColor: c.paper, borderColor: c.border }]}>
-        {AMOUNTS.map((value) => {
-          const active = value === amount;
-          return (
-            <Pressable
-              key={amountLabel(value)}
-              accessibilityRole="button"
-              accessibilityState={{ selected: active }}
-              onPress={() => setAmount(value)}
-              style={[styles.segmentItem, active && { backgroundColor: c.text }]}
-            >
-              <Text style={[styles.segmentText, { color: active ? c.background : c.text }]}>
-                {amountLabel(value)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      {nativeLanguage ? null : (
+        <AppButton
+          title={screenText.packChooseLanguage}
+          onPress={() => navigation.navigate('Settings')}
+        />
+      )}
 
       {PACKS.map((pack) => (
         <PackCard
@@ -173,7 +115,7 @@ function PackCard({
 }: {
   pack: PackInfo;
   progress: Progress;
-  amount: Amount;
+  amount: PackAmount;
   busy: boolean;
   locked: boolean;
   free: number;
@@ -239,45 +181,6 @@ function PackCard({
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: SCREEN_PADDING, paddingBottom: 40, gap: 14 },
-  lead: { fontFamily: display.bold, fontSize: 17, marginTop: 4 },
-  langGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginBottom: 6 },
-  lang: {
-    flexBasis: '30%',
-    flexGrow: 1,
-    height: 84,
-    borderRadius: 18,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-  },
-  flag: { fontSize: 28, lineHeight: 34 },
-  langName: { fontFamily: display.bold, fontSize: 14 },
-  check: {
-    position: 'absolute',
-    top: 6,
-    right: 6,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  segment: {
-    flexDirection: 'row',
-    padding: 4,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    marginBottom: 6,
-  },
-  segmentItem: {
-    flex: 1,
-    height: 40,
-    borderRadius: RADIUS.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  segmentText: { fontFamily: display.bold, fontSize: 16 },
   card: { borderRadius: RADIUS.card, padding: 20, gap: 16, overflow: 'hidden' },
   disc: {
     position: 'absolute',

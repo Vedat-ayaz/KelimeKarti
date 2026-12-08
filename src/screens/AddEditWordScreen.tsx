@@ -1,6 +1,6 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useLayoutEffect, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppButton } from '../components/AppButton';
 import { AppTextInput } from '../components/AppTextInput';
@@ -61,57 +61,56 @@ export function AddEditWordScreen({ navigation, route }: Props) {
   };
   return (
     <SafeAreaView edges={['bottom']} style={[styles.safe, { backgroundColor: c.background }]}>
-      <KeyboardAvoidingView
-        style={styles.safe}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      <ScrollView
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.form}
       >
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.form}>
-          <AppTextInput
-            label={strings.term}
-            value={term}
-            onChangeText={(v) => {
-              setTerm(v);
-              setErrors({});
-            }}
-            maxLength={MAX_TERM_LENGTH}
-            autoCapitalize="none"
-            autoCorrect={false}
-            error={errors.term}
+        <AppTextInput
+          label={strings.term}
+          value={term}
+          onChangeText={(v) => {
+            setTerm(v);
+            setErrors({});
+          }}
+          maxLength={MAX_TERM_LENGTH}
+          autoCapitalize="none"
+          autoCorrect={false}
+          error={errors.term}
+        />
+        <AppTextInput
+          label={strings.translation}
+          value={translation}
+          onChangeText={(v) => {
+            setTranslation(v);
+            setErrors({});
+          }}
+          maxLength={MAX_TRANSLATION_LENGTH}
+          error={errors.translation}
+        />
+        <AppTextInput
+          label={strings.example}
+          value={exampleSentence}
+          onChangeText={setExample}
+          maxLength={MAX_EXAMPLE_LENGTH}
+          multiline
+        />
+        <AppTextInput
+          label={strings.note}
+          value={note}
+          onChangeText={setNote}
+          maxLength={MAX_NOTE_LENGTH}
+          multiline
+        />
+        <View style={styles.actions}>
+          <AppButton title={strings.save} disabled={saving} onPress={() => void save()} />
+          <AppButton
+            title={strings.cancel}
+            variant="secondary"
+            onPress={() => navigation.goBack()}
           />
-          <AppTextInput
-            label={strings.translation}
-            value={translation}
-            onChangeText={(v) => {
-              setTranslation(v);
-              setErrors({});
-            }}
-            maxLength={MAX_TRANSLATION_LENGTH}
-            error={errors.translation}
-          />
-          <AppTextInput
-            label={strings.example}
-            value={exampleSentence}
-            onChangeText={setExample}
-            maxLength={MAX_EXAMPLE_LENGTH}
-            multiline
-          />
-          <AppTextInput
-            label={strings.note}
-            value={note}
-            onChangeText={setNote}
-            maxLength={MAX_NOTE_LENGTH}
-            multiline
-          />
-          <View style={styles.actions}>
-            <AppButton title={strings.save} disabled={saving} onPress={() => void save()} />
-            <AppButton
-              title={strings.cancel}
-              variant="secondary"
-              onPress={() => navigation.goBack()}
-            />
-          </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

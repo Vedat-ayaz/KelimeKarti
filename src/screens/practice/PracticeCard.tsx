@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Word } from '../../domain/entities/Word';
 import { tileFor, useAppColors } from '../../theme/colors';
 import { RADIUS } from '../../theme/layout';
@@ -39,21 +39,23 @@ export function PracticeCard({
           accessibilityLiveRegion="polite"
           style={[styles.answer, { backgroundColor: 'rgba(255,255,255,0.94)' }]}
         >
-          <View style={styles.verdictRow}>
-            <Ionicons
-              name={known ? 'checkmark-circle' : 'close-circle'}
-              size={VERDICT_ICON_SIZE + 4}
-              color={known ? VERDICT_KNOWN : VERDICT_UNKNOWN}
-            />
-            <Text style={[styles.verdict, { color: known ? VERDICT_KNOWN : VERDICT_UNKNOWN }]}>
-              {known ? screenText.knownVerdict : screenText.unknownVerdict}
-            </Text>
-          </View>
-          <Text style={styles.translation}>{word.translation}</Text>
-          {word.exampleSentence ? (
-            <Text style={styles.detail}>“{word.exampleSentence}”</Text>
-          ) : null}
-          {word.note ? <Text style={styles.detail}>{word.note}</Text> : null}
+          <ScrollView contentContainerStyle={styles.answerContent}>
+            <View style={styles.verdictRow}>
+              <Ionicons
+                name={known ? 'checkmark-circle' : 'close-circle'}
+                size={VERDICT_ICON_SIZE + 4}
+                color={known ? VERDICT_KNOWN : VERDICT_UNKNOWN}
+              />
+              <Text style={[styles.verdict, { color: known ? VERDICT_KNOWN : VERDICT_UNKNOWN }]}>
+                {known ? screenText.knownVerdict : screenText.unknownVerdict}
+              </Text>
+            </View>
+            <Text style={styles.translation}>{word.translation}</Text>
+            {word.exampleSentence ? (
+              <Text style={styles.detail}>“{word.exampleSentence}”</Text>
+            ) : null}
+            {word.note ? <Text style={styles.detail}>{word.note}</Text> : null}
+          </ScrollView>
         </View>
       ) : null}
     </View>
@@ -65,7 +67,9 @@ const INK_SOFT = '#4B5166';
 
 const styles = StyleSheet.create({
   card: {
-    height: 500,
+    flex: 1,
+    maxHeight: 560,
+    gap: 16,
     borderRadius: RADIUS.card + 6,
     overflow: 'hidden',
     padding: 28,
@@ -75,7 +79,8 @@ const styles = StyleSheet.create({
   discBig: { width: 320, height: 320, top: -110, right: -120 },
   discSmall: { width: 170, height: 170, bottom: 90, left: -70 },
   term: { fontFamily: display.heavy, fontSize: 52, lineHeight: 58, letterSpacing: -1.5 },
-  answer: { borderRadius: RADIUS.card - 4, padding: 20, gap: 4 },
+  answer: { flexShrink: 1, borderRadius: RADIUS.card - 4, overflow: 'hidden' },
+  answerContent: { padding: 20, gap: 4 },
   verdictRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   verdict: { fontFamily: display.bold, fontSize: 15 },
   translation: { fontFamily: display.heavy, fontSize: 32, lineHeight: 38, color: INK },

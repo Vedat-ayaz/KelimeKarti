@@ -169,7 +169,7 @@ const layout = (props: WordWidgetProps, env: { colorScheme?: string; widgetFamil
         modifiers={[tint(props.revealed ? white : tile.fg), opacity(props.revealed ? 0.96 : 0.18)]}
       />
       <HStack alignment="center" spacing={6} modifiers={[padding({ horizontal: 10, vertical: 9 })]}>
-        {props.revealed ? null : (
+        {props.revealed || small ? null : (
           <Image systemName="hand.tap.fill" size={12} modifiers={[tint(tile.fg), opacity(0.9)]} />
         )}
         <Text

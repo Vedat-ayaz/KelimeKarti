@@ -109,7 +109,7 @@ export function PracticeScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   safe: { flex: 1, paddingHorizontal: SCREEN_PADDING, paddingTop: 6, paddingBottom: 12 },
   progressLabel: { fontFamily: display.bold, fontSize: 15, marginBottom: 10 },
-  center: { flex: 1, justifyContent: 'center' },
+  center: { flex: 1, justifyContent: 'center', paddingVertical: 14 },
   buttons: { paddingTop: 4 },
   responseRow: { flexDirection: 'row', gap: 12 },
   flex: { flex: 1 },

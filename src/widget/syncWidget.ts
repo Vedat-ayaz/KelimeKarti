@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo';
 import { Platform } from 'react-native';
 import { Word } from '../domain/entities/Word';
 import { messages } from '../i18n';
@@ -34,7 +35,9 @@ export const buildEntries = (
 };
 
 export const syncWidget = (words: Word[]) => {
-  // Expo Go'da yerel modüller yok; geliştirme derlemesinde yüklenir. Hata uygulamayı etkilemesin.
+  // Expo Go'da widget yerel modülleri yok; modül hiç yüklenmesin, yoksa Metro hatayı yine bildirir.
+  if (isRunningInExpoGo()) return;
+  // Widget hatası uygulamayı etkilemesin.
   if (Platform.OS === 'ios') {
     void import('./wordWidget')
       .then(({ wordWidget }) =>

@@ -23,6 +23,7 @@ export function HomeScreen({ navigation }: Props) {
   const c = useAppColors();
   const words = useWordsStore((s) => s.words);
   const loadError = useWordsStore((s) => s.error);
+  const hasLoaded = useWordsStore((s) => s.hasLoaded);
   const searchQuery = useWordsStore((s) => s.searchQuery);
   const filter = useWordsStore((s) => s.filter);
   const includeLearned = useWordsStore((s) => s.includeLearned);
@@ -106,13 +107,14 @@ export function HomeScreen({ navigation }: Props) {
             onAdd={() => navigation.navigate('AddEditWord')}
             onStart={begin}
             onOpenPacks={() => navigation.navigate('WordPacks')}
+            onOpenSettings={() => navigation.navigate('Settings')}
             onIncludeLearnedChange={setIncludeLearned}
             onSearchChange={setSearchQuery}
             onFilterChange={setFilter}
           />
         }
         ListEmptyComponent={
-          words.length ? (
+          !hasLoaded ? undefined : words.length ? (
             <EmptyState title={screenText.noResultsTitle} body={screenText.noResultsBody} />
           ) : (
             <EmptyState />

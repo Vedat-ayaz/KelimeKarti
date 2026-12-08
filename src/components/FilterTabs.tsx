@@ -41,7 +41,7 @@ export function FilterTabs({
   );
 }
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 8, paddingBottom: 14 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingBottom: 14 },
   tab: { paddingVertical: 10, paddingHorizontal: 16, borderRadius: RADIUS.pill },
   label: { fontFamily: display.bold, fontSize: 14 },
 });

@@ -4,6 +4,7 @@ import { AddEditWordScreen } from '../screens/AddEditWordScreen';
 import { HomeScreen } from '../screens/HomeScreen';
 import { WordPacksScreen } from '../screens/packs/WordPacksScreen';
 import { screenText } from '../screens/screenText';
+import { SettingsScreen } from '../screens/SettingsScreen';
 import { PracticeScreen } from '../screens/PracticeScreen';
 import { PracticeSummaryScreen } from '../screens/PracticeSummaryScreen';
 import { RootStackParamList } from './types';
@@ -34,6 +35,11 @@ export function RootNavigator() {
         name="WordPacks"
         component={WordPacksScreen}
         options={{ title: screenText.packsTitle }}
+      />
+      <Stack.Screen
+        name="Settings"
+        component={SettingsScreen}
+        options={{ title: screenText.settingsTitle }}
       />
       <Stack.Screen
         name="Practice"

@@ -37,7 +37,7 @@ function WordListItemBase({ word, onEdit, onDelete, onToggle }: Props) {
           ]}
         >
           <Text style={[styles.initial, { color: tile.fg }]}>
-            {term.trim().charAt(0).toLocaleUpperCase('tr-TR')}
+            {term.trim().charAt(0).toUpperCase()}
           </Text>
         </View>
         <View style={styles.content}>
@@ -67,7 +67,7 @@ function WordListItemBase({ word, onEdit, onDelete, onToggle }: Props) {
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${term}, sil`}
+        accessibilityLabel={messages.screen.deleteLabel(term)}
         onPress={() => onDelete(id)}
         hitSlop={HIT_SLOP}
         style={styles.delete}

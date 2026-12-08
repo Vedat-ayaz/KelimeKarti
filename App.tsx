@@ -6,7 +6,7 @@ import {
   useFonts,
 } from '@expo-google-fonts/bricolage-grotesque';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RootNavigator } from './src/navigation/RootNavigator';
@@ -23,11 +23,20 @@ export default function App() {
     BricolageGrotesque_800ExtraBold,
   });
   const words = useWordsStore((s) => s.words);
+  const hasLoaded = useWordsStore((s) => s.hasLoaded);
+  // Widget yalnızca gösterdiği metinler değişince yenilenir; her cevapta değil.
+  const widgetKey = useMemo(
+    () => JSON.stringify(words.map((word) => [word.term, word.translation])),
+    [words],
+  );
   const loadSettings = useSettingsStore((s) => s.loadSettings);
   useEffect(() => {
     void loadSettings();
   }, [loadSettings]);
-  useEffect(() => syncWidget(words), [words]);
+  // Kayıtlar okunmadan eşitlemek widget'a boş liste yazardı.
+  useEffect(() => {
+    if (hasLoaded) syncWidget(useWordsStore.getState().words);
+  }, [hasLoaded, widgetKey]);
   if (!fontsReady && !fontError) return null;
   return (
     <SafeAreaProvider>

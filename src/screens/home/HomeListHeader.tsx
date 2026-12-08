@@ -11,6 +11,7 @@ import { screenText } from '../screenText';
 const SEARCH_ICON_SIZE = 17;
 const SEARCH_MAX_LENGTH = 100;
 const ADD_ICON_SIZE = 26;
+const SETTINGS_ICON_SIZE = 23;
 const GO_ICON_SIZE = 24;
 const DECK_HEIGHT = 190;
 const MOSAIC_BLOCKS = 24;
@@ -25,6 +26,7 @@ type Props = {
   onAdd(): void;
   onStart(): void;
   onOpenPacks(): void;
+  onOpenSettings(): void;
   onIncludeLearnedChange(value: boolean): void;
   onSearchChange(value: string): void;
   onFilterChange(value: WordFilter): void;
@@ -33,7 +35,7 @@ type Props = {
 export function HomeListHeader(props: Props) {
   return (
     <>
-      <TitleRow onAdd={props.onAdd} />
+      <TitleRow onAdd={props.onAdd} onOpenSettings={props.onOpenSettings} />
       <DeckCard poolSize={props.poolSize} onPress={props.onStart} />
       <PacksEntry onPress={props.onOpenPacks} />
       <ProgressSummary learned={props.learned} total={props.total} />
@@ -44,25 +46,39 @@ export function HomeListHeader(props: Props) {
   );
 }
 
-function TitleRow({ onAdd }: { onAdd(): void }) {
+function TitleRow({ onAdd, onOpenSettings }: { onAdd(): void; onOpenSettings(): void }) {
   const c = useAppColors();
   return (
     <View style={styles.header}>
       <Text accessibilityRole="header" style={[styles.title, { color: c.text }]}>
         {strings.appName}
       </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={strings.addWord}
-        onPress={onAdd}
-        hitSlop={HIT_SLOP}
-        style={({ pressed }) => [
-          styles.add,
-          { backgroundColor: c.text, opacity: pressed ? PRESSED_OPACITY : 1 },
-        ]}
-      >
-        <Ionicons name="add" size={ADD_ICON_SIZE} color={c.background} />
-      </Pressable>
+      <View style={styles.headerActions}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={screenText.settingsTitle}
+          onPress={onOpenSettings}
+          hitSlop={HIT_SLOP / 2}
+          style={({ pressed }) => [
+            styles.round,
+            { backgroundColor: c.paper, opacity: pressed ? PRESSED_OPACITY : 1 },
+          ]}
+        >
+          <Ionicons name="settings-outline" size={SETTINGS_ICON_SIZE} color={c.text} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={strings.addWord}
+          onPress={onAdd}
+          hitSlop={HIT_SLOP / 2}
+          style={({ pressed }) => [
+            styles.round,
+            { backgroundColor: c.text, opacity: pressed ? PRESSED_OPACITY : 1 },
+          ]}
+        >
+          <Ionicons name="add" size={ADD_ICON_SIZE} color={c.background} />
+        </Pressable>
+      </View>
     </View>
   );
 }
@@ -153,7 +169,7 @@ function ProgressSummary({ learned, total }: { learned: number; total: number })
     <View
       accessible
       accessibilityRole="progressbar"
-      accessibilityLabel={`${total} kelimeden ${learned} tanesi ${strings.learned.toLocaleLowerCase('tr-TR')}`}
+      accessibilityLabel={screenText.learnedProgress(learned, total)}
       style={styles.progress}
     >
       <View style={styles.progressHead}>
@@ -162,7 +178,7 @@ function ProgressSummary({ learned, total }: { learned: number; total: number })
           <Text style={{ color: c.muted }}> / {total}</Text>
         </Text>
         <Text style={[styles.progressLabel, { color: c.muted }]}>
-          {strings.learned.toLocaleLowerCase('tr-TR')}
+          {strings.learned.toLowerCase()}
         </Text>
       </View>
       <View style={styles.mosaic}>
@@ -229,7 +245,14 @@ const styles = StyleSheet.create({
     paddingBottom: 22,
   },
   title: { fontFamily: display.heavy, fontSize: 34, letterSpacing: -1 },
-  add: { width: 46, height: 46, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  headerActions: { flexDirection: 'row', gap: 10 },
+  round: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   deck: { height: DECK_HEIGHT, marginBottom: 28 },
   back: { ...StyleSheet.absoluteFill, borderRadius: RADIUS.card },
   front: {
