@@ -1,5 +1,5 @@
 diff --git a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift b/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
-index 1730fff..fc553bd 100644
+index 1730fff..c52c516 100644
 --- a/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
 +++ b/node_modules/expo-widgets/ios/Widgets/AppIntent.swift
 @@ -27,6 +27,8 @@ struct WidgetUserInteraction: AppIntent {
@@ -11,3 +11,104 @@ index 1730fff..fc553bd 100644
    @Parameter(title: "source")
    var source: String?
  
+@@ -86,6 +88,8 @@ struct WidgetUserInteraction: AppIntent {
+         return .result()
+       }
+       newTimeline[entryIndex] = newEntry
++      continueTimeline(&newTimeline, after: entryIndex, newProps: newProps)
++      WidgetsStorage.set(String(Int(Date().timeIntervalSince1970)), forKey: "__expo_widgets_\(source)_tapped")
+       WidgetsStorage.set(newTimeline, forKey: "__expo_widgets_\(source)_timeline")
+     }
+ 
+diff --git a/node_modules/expo-widgets/ios/Widgets/Utils.swift b/node_modules/expo-widgets/ios/Widgets/Utils.swift
+index 76b2199..c139e26 100644
+--- a/node_modules/expo-widgets/ios/Widgets/Utils.swift
++++ b/node_modules/expo-widgets/ios/Widgets/Utils.swift
+@@ -15,11 +15,18 @@ public struct WidgetConfigurationOption {
+ }
+ 
+ func parseTimeline(identifier: String, name: String, family: WidgetFamily) -> [WidgetsTimelineEntry] {
+-  guard let timeline = WidgetsStorage.getArray(forKey: "__expo_widgets_\(name)_timeline") else {
++  let timeline = restartedIfExhausted(name: name)
++  if timeline.isEmpty {
+     return [WidgetsTimelineEntry(date: Date(), name: name, props: WidgetsLayoutRegistry.initialProps(for: name), entryIndex: nil)]
+   }
++  let now = Int(Date().timeIntervalSince1970 * 1000)
+ 
+   let entries: [WidgetsTimelineEntry?] = timeline.enumerated().map { index, entry in
++    // Süresi geçmiş kayıtlar yeniden çizilmez; dokunuşa yanıt böylece hızlanır.
++    if index + 1 < timeline.count,
++       let next = (timeline[index + 1] as? [String: Any])?["timestamp"] as? Int, next <= now {
++      return nil
++    }
+     if let entry = entry as? [String: Any], let timestamp = entry["timestamp"] as? Int, let props = entry["props"] as? [String: Any] {
+       return WidgetsTimelineEntry(
+         date: Date(timeIntervalSince1970: Double(timestamp) / 1000),
+@@ -31,7 +38,10 @@ func parseTimeline(identifier: String, name: String, family: WidgetFamily) -> [W
+     return nil
+   }
+ 
+-  return entries.compactMap(\.self)
++  // Dokunuşun hemen ardından yalnızca birkaç kayıt çizilir, yanıt hızlanır; kalanı süre dolunca istenir.
++  let upcoming = entries.compactMap(\.self)
++  let tapped = Int(WidgetsStorage.getString(forKey: "__expo_widgets_\(name)_tapped") ?? "") ?? 0
++  return now / 1000 - tapped < 10 ? Array(upcoming.prefix(3)) : upcoming
+ }
+ 
+ public func widgetConfigurationOptions(
+@@ -54,6 +64,55 @@ public func widgetConfigurationOptions(
+   return parsedOptions.isEmpty ? fallback : parsedOptions
+ }
+ 
++// Dokunulan kart en az `holdMs` ekranda kalır; yeni kelimeye geçildiyse sonrakiler oradan devam eder.
++func continueTimeline(_ timeline: inout [[String: Any]], after entryIndex: Int, newProps: [String: Any]) {
++  let next = entryIndex + 1
++  guard next < timeline.count, let nextTime = timeline[next]["timestamp"] as? Int else {
++    return
++  }
++  let now = Int(Date().timeIntervalSince1970 * 1000)
++  let delay = max(0, now + (newProps["holdMs"] as? Int ?? 0) - nextTime)
++  let newIndex = newProps["index"] as? Int
++  for i in next..<timeline.count {
++    if let time = timeline[i]["timestamp"] as? Int {
++      timeline[i]["timestamp"] = time + delay
++    }
++    if let newIndex, var props = timeline[i]["props"] as? [String: Any],
++       let words = props["words"] as? [Any], !words.isEmpty {
++      props["index"] = (newIndex + i - entryIndex) % words.count
++      timeline[i]["props"] = props
++    }
++  }
++}
++
++// Kayıtların hepsi geçmişte kaldıysa aynı listeyi şimdiden başlatır; uygulamanın açılması gerekmez.
++func restartedIfExhausted(name: String) -> [Any] {
++  let key = "__expo_widgets_\(name)_timeline"
++  let stored = WidgetsStorage.getArray(forKey: key) ?? []
++  guard var timeline = stored as? [[String: Any]], timeline.count > 1,
++        let last = timeline[timeline.count - 1]["timestamp"] as? Int,
++        let previous = timeline[timeline.count - 2]["timestamp"] as? Int else {
++    return stored
++  }
++  let step = last - previous
++  let now = Int(Date().timeIntervalSince1970 * 1000)
++  guard step > 0, last + step <= now else {
++    return stored
++  }
++  let lastIndex = (timeline[timeline.count - 1]["props"] as? [String: Any])?["index"] as? Int ?? 0
++  for i in timeline.indices {
++    timeline[i]["timestamp"] = now + i * step
++    if var props = timeline[i]["props"] as? [String: Any],
++       let words = props["words"] as? [Any], !words.isEmpty {
++      props["index"] = (lastIndex + 1 + i) % words.count
++      props["revealed"] = false
++      timeline[i]["props"] = props
++    }
++  }
++  WidgetsStorage.set(timeline, forKey: key)
++  return timeline
++}
++
+ public func createRedBox(message: String, stack: String? = nil) -> [String: Any] {
+   var props: [String: Any] = ["message": message]
+   if let stack {

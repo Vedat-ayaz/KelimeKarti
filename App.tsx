@@ -12,6 +12,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RootNavigator } from './src/navigation/RootNavigator';
 import { useSettingsStore } from './src/stores/useSettingsStore';
 import { useWordsStore } from './src/stores/useWordsStore';
+import { useUpdatePrompt } from './src/update/useUpdatePrompt';
 import './src/widget/registerAndroidWidget';
 import { syncWidget } from './src/widget/syncWidget';
 
@@ -37,6 +38,7 @@ export default function App() {
   useEffect(() => {
     if (hasLoaded) syncWidget(useWordsStore.getState().words);
   }, [hasLoaded, widgetKey]);
+  useUpdatePrompt();
   if (!fontsReady && !fontError) return null;
   return (
     <SafeAreaProvider>

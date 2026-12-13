@@ -11,16 +11,16 @@ describe('buildEntries', () => {
     expect(entries[0]?.props.words).toEqual([]);
   });
 
-  it('her 30 dakikada sıradaki kelimeyi gösterir ve listeyi 30 ile sınırlar', () => {
+  it('her dakika sıradaki kelimeyi gösterir ve listeyi 30 ile sınırlar', () => {
     const entries = buildEntries(
       Array.from({ length: 50 }, (_, i) => word(i)),
       0,
       DEFAULT_WIDGET_LABELS,
       () => 0.5,
     );
-    expect(entries).toHaveLength(24);
+    expect(entries).toHaveLength(40);
     expect(entries[0]?.props.words).toHaveLength(30);
-    expect(entries[1]?.date.getTime()).toBe(30 * 60 * 1000);
+    expect(entries[1]?.date.getTime()).toBe(60 * 1000);
     expect(entries[1]?.props.index).toBe(1);
     expect(entries.every((e) => !e.props.revealed)).toBe(true);
   });

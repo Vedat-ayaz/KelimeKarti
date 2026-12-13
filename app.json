@@ -3,7 +3,7 @@
     "name": "CardMemo",
     "slug": "cardmemo",
     "owner": "vedat44",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "assetBundlePatterns": ["**/*"],
@@ -13,7 +13,7 @@
       "config": {
         "usesNonExemptEncryption": false
       },
-      "buildNumber": "5",
+      "buildNumber": "6",
       "infoPlist": {
         "CFBundleLocalizations": ["en", "tr", "pt", "es", "de", "fr"]
       }

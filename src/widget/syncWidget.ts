@@ -3,9 +3,13 @@ import { Platform } from 'react-native';
 import { Word } from '../domain/entities/Word';
 import { messages } from '../i18n';
 import type { WordWidgetProps } from './wordWidget';
-import { ADVANCE_MS, createWidgetState, pickWidgetWords, type WidgetLabels } from './widgetState';
-
-const STEPS = 24;
+import {
+  createWidgetState,
+  IOS_STEP_MS,
+  IOS_STEPS,
+  pickWidgetWords,
+  type WidgetLabels,
+} from './widgetState';
 
 const appLabels = (): WidgetLabels => ({
   hint: messages.screen.widgetHint,
@@ -13,7 +17,7 @@ const appLabels = (): WidgetLabels => ({
   emptyBody: messages.screen.widgetEmptyBody,
 });
 
-// Zaman çizelgesi: her 30 dakikada sıradaki kelime (iOS ekran uyanışını bildirmez).
+// Zaman çizelgesi: her dakika sıradaki kelime.
 export const buildEntries = (
   words: Word[],
   now: number,
@@ -23,8 +27,8 @@ export const buildEntries = (
   const list = pickWidgetWords(words, random);
   if (list.length === 0)
     return [{ date: new Date(now), props: { words: [], labels, index: 0, revealed: false } }];
-  return Array.from({ length: STEPS }, (_, i) => ({
-    date: new Date(now + i * ADVANCE_MS),
+  return Array.from({ length: IOS_STEPS }, (_, i) => ({
+    date: new Date(now + i * IOS_STEP_MS),
     props: {
       words: list,
       labels,

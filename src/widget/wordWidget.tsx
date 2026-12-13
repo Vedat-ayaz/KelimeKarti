@@ -11,19 +11,25 @@ import {
   ZStack,
 } from '@expo/ui/swift-ui';
 import {
+  background,
   buttonStyle,
   containerBackground,
+  contentShape,
   fixedSize,
   font,
   foregroundStyle,
   frame,
+  invalidatableContent,
   lineLimit,
   minimumScaleFactor,
   monospacedDigit,
+  multilineTextAlignment,
   offset,
   opacity,
   padding,
   rotationEffect,
+  shapes,
+  strokeBorder,
 } from '@expo/ui/swift-ui/modifiers';
 import { createWidget } from 'expo-widgets';
 
@@ -34,6 +40,8 @@ export type WordWidgetProps = {
   labels: WidgetLabels;
   index: number;
   revealed: boolean;
+  // Dokunulan kart en az bu kadar ekranda kalır (yerel yama okur).
+  holdMs?: number;
 };
 
 // 'widget' işlevi widget sürecinde ayrı bir JS bağlamında çalışır: dış kapsamdaki hiçbir
@@ -63,8 +71,8 @@ const layout = (props: WordWidgetProps, env: { colorScheme?: string; widgetFamil
   // Widget çalışma zamanı onPress'in döndürdüğü prop'ları kayda birleştirir (tip: () => void).
   const onTap = (() =>
     props.revealed
-      ? { index: (position + 1) % total, revealed: false }
-      : { revealed: true }) as () => void;
+      ? { index: (position + 1) % total, revealed: false, holdMs: 60000 }
+      : { revealed: true, holdMs: 60000 }) as () => void;
 
   const emptyView = () => (
     <VStack
@@ -86,38 +94,77 @@ const layout = (props: WordWidgetProps, env: { colorScheme?: string; widgetFamil
     </VStack>
   );
 
-  // Kilit ekranı: iOS rengi kendisi boyar (soluk/vurgulu), bu yüzden renk ve arka plan yok.
+  // Kilit ekranı: iOS her şeyi tek renge boyar; beyaz dolgu parlak, siyah yazı oyulmuş görünür.
+  // Kart destesi: ön yüz dolu kart, dokununca arka yüz çerçeveli kartta çeviri.
   const accessoryView = (current: WidgetWord) => {
+    // Saat üstündeki tek satır dokunuşu desteklemez; çeviri baştan yazılır.
     if (family === 'accessoryInline') {
-      return (
-        <Button onPress={onTap} modifiers={[buttonStyle('plain')]}>
-          <Text modifiers={[lineLimit(1)]}>
-            {props.revealed ? current.term + ' = ' + current.translation : current.term}
-          </Text>
-        </Button>
-      );
+      return <Text modifiers={[lineLimit(1)]}>{current.term + ' = ' + current.translation}</Text>;
     }
+    const ink = props.revealed ? '#FFFFFF' : '#000000';
+    const whole = frame({ maxWidth: 10000, maxHeight: 10000 });
+    const card = shapes.roundedRectangle({ cornerRadius: 14 });
+    // Kartlar şekil görünümü değil zemin boyasıdır; böylece tamamı düğmenin etiketinde kalır.
+    const face = props.revealed
+      ? [
+          whole,
+          padding({ horizontal: 8 }),
+          background('#FFFFFF2E', card),
+          strokeBorder({
+            shape: 'roundedRectangle' as const,
+            cornerRadius: 14,
+            style: { lineWidth: 2 },
+          }),
+        ]
+      : [whole, padding({ horizontal: 8 }), background('#FFFFFF', card)];
+    // Arkadaki iki kartın yalnızca üst kenarı görünür.
+    const edge = (inset: number, strength: number) => (
+      <Text
+        modifiers={[
+          font({ size: 1 }),
+          frame({ maxWidth: 10000, minHeight: 4, maxHeight: 4 }),
+          background('#FFFFFF', shapes.capsule()),
+          padding({ horizontal: inset }),
+          opacity(strength),
+        ]}
+      >
+        {' '}
+      </Text>
+    );
+    const note = (value: string, strength: number) => (
+      <Text
+        modifiers={[
+          font({ size: 11, weight: 'semibold', design: 'rounded' }),
+          foregroundStyle(ink),
+          opacity(strength),
+          lineLimit(1),
+          minimumScaleFactor(0.7),
+        ]}
+      >
+        {value}
+      </Text>
+    );
     return (
       <Button onPress={onTap} modifiers={[buttonStyle('plain')]}>
-        <VStack alignment="leading" spacing={2} modifiers={[fill]}>
-          <Text
-            modifiers={[
-              font({ size: 17, weight: 'heavy', design: 'rounded' }),
-              lineLimit(1),
-              minimumScaleFactor(0.6),
-            ]}
-          >
-            {current.term}
-          </Text>
-          <Text
-            modifiers={[
-              font({ size: 15, weight: 'medium', design: 'rounded' }),
-              lineLimit(1),
-              minimumScaleFactor(0.6),
-            ]}
-          >
-            {props.revealed ? current.translation : labels.hint}
-          </Text>
+        <VStack spacing={2} modifiers={[whole, contentShape(shapes.rectangle())]}>
+          {edge(24, 0.3)}
+          {edge(12, 0.55)}
+          <VStack spacing={-1} modifiers={face}>
+            {props.revealed ? note(current.term, 0.75) : null}
+            <Text
+              modifiers={[
+                font({ size: props.revealed ? 23 : 28, weight: 'heavy', design: 'rounded' }),
+                foregroundStyle(ink),
+                lineLimit(props.revealed ? 2 : 1),
+                minimumScaleFactor(0.5),
+                multilineTextAlignment('center'),
+                invalidatableContent(),
+              ]}
+            >
+              {props.revealed ? current.translation : current.term}
+            </Text>
+            {props.revealed ? null : note(labels.hint, 0.9)}
+          </VStack>
         </VStack>
       </Button>
     );
@@ -227,7 +274,10 @@ const layout = (props: WordWidgetProps, env: { colorScheme?: string; widgetFamil
 
   const cardView = (current: WidgetWord) => (
     <Button onPress={onTap} modifiers={[buttonStyle('plain')]}>
-      <ZStack alignment="topLeading" modifiers={[fill, containerBackground(tile.bg, 'widget')]}>
+      <ZStack
+        alignment="topLeading"
+        modifiers={[fill, contentShape(shapes.rectangle()), containerBackground(tile.bg, 'widget')]}
+      >
         {decor(current)}
         <VStack alignment="leading" spacing={0} modifiers={[padding({ all: 4 }), fill]}>
           {counter()}

@@ -77,6 +77,11 @@ export const fr: Messages = {
     widgetHint: 'Touchez pour voir la traduction',
     widgetEmptyTitle: 'Aucun mot',
     widgetEmptyBody: 'Ajoutez des mots dans l’app',
+    updateTitle: 'Mise à jour disponible',
+    updateBody:
+      'Une nouvelle version de CardMemo est prête, avec les dernières nouveautés et corrections.',
+    updateNow: 'Mettre à jour',
+    updateLater: 'Plus tard',
   },
   packs: {
     a1: { name: 'Débutant', hint: 'Les mots les plus courants du quotidien' },

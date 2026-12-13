@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import { strings } from '../constants/appStrings';
 import { WordFilter } from '../stores/useWordsStore';
 import { useAppColors } from '../theme/colors';

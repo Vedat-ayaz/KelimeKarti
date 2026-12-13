@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './AppText';
 import { strings } from '../constants/appStrings';
 import { useAppColors } from '../theme/colors';
 import { display } from '../theme/type';
