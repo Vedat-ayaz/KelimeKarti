@@ -19,6 +19,10 @@ export const DEFAULT_WIDGET_LABELS: WidgetLabels = {
 };
 const MAX_WIDGET_TEXT = 200;
 export const ADVANCE_MS = 30 * 60 * 1000;
+// iOS widget'a ekranın açıldığını bildirmez; en yakını her dakika yeni kelime göstermek.
+// Kayıtlar bitince yerel yama listeyi başa sarar, uygulamanın açılması gerekmez.
+export const IOS_STEP_MS = 60 * 1000;
+export const IOS_STEPS = 40;
 
 export const pickWidgetWords = (words: Word[], random: () => number): WidgetWord[] =>
   shuffle(words, random)

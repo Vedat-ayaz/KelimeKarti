@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../components/AppText';
 import { LANGUAGE_NAMES, PACK_LANGUAGES, PackLanguage } from '../i18n/languages';
 import { PACK_AMOUNTS, useSettingsStore } from '../stores/useSettingsStore';
 import { useAppColors } from '../theme/colors';
@@ -49,7 +50,9 @@ export function SettingsScreen() {
                 },
               ]}
             >
-              <Text style={styles.flag}>{FLAGS[value]}</Text>
+              <Text allowFontScaling={false} style={styles.flag}>
+                {FLAGS[value]}
+              </Text>
               <Text style={[styles.langName, { color: c.text }]} numberOfLines={1}>
                 {LANGUAGE_NAMES[value]}
               </Text>

@@ -77,6 +77,11 @@ export const de: Messages = {
     widgetHint: 'Tippen für die Übersetzung',
     widgetEmptyTitle: 'Keine Wörter',
     widgetEmptyBody: 'Füge Wörter in der App hinzu',
+    updateTitle: 'Update verfügbar',
+    updateBody:
+      'Eine neue Version von CardMemo mit den neuesten Funktionen und Korrekturen ist da.',
+    updateNow: 'Aktualisieren',
+    updateLater: 'Später',
   },
   packs: {
     a1: { name: 'Anfänger', hint: 'Die einfachsten Alltagswörter' },

@@ -77,6 +77,10 @@ export const tr = {
     widgetHint: 'Çevirisi için dokun',
     widgetEmptyTitle: 'Kelime yok',
     widgetEmptyBody: 'Uygulamadan kelime ekle',
+    updateTitle: 'Yeni sürüm hazır',
+    updateBody: 'CardMemo güncellendi. En son özellikler ve düzeltmeler için güncelle.',
+    updateNow: 'Güncelle',
+    updateLater: 'Sonra',
   },
   packs: {
     a1: { name: 'Başlangıç', hint: 'Günlük en temel sözcükler' },

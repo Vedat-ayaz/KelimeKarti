@@ -1,4 +1,5 @@
-import { StyleSheet, Text, TextInput, TextInputProps, View } from 'react-native';
+import { StyleSheet, TextInput, TextInputProps, View } from 'react-native';
+import { MAX_TEXT_SCALE, Text } from './AppText';
 import { useAppColors } from '../theme/colors';
 import { RADIUS } from '../theme/layout';
 import { display } from '../theme/type';
@@ -13,6 +14,7 @@ export function AppTextInput({
     <View style={styles.group}>
       <Text style={[styles.label, { color: c.text }]}>{label}</Text>
       <TextInput
+        maxFontSizeMultiplier={MAX_TEXT_SCALE}
         accessibilityLabel={label}
         placeholderTextColor={c.muted}
         selectionColor={c.primary}

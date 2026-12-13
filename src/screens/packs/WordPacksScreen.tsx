@@ -1,7 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useMemo, useRef, useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../../components/AppText';
 import { AppButton } from '../../components/AppButton';
 import { strings } from '../../constants/appStrings';
 import { LIMITS } from '../../constants/limits';
@@ -133,7 +134,9 @@ function PackCard({
     <View style={[styles.card, { backgroundColor: tile.bg }]}>
       <View style={[styles.disc, { backgroundColor: tile.fg }]} />
       <View style={styles.cardTop}>
-        <Text style={[styles.code, { color: tile.fg }]}>{pack.code}</Text>
+        <Text allowFontScaling={false} style={[styles.code, { color: tile.fg }]}>
+          {pack.code}
+        </Text>
         <View style={styles.cardTitles}>
           <Text style={[styles.name, { color: tile.fg }]}>{messages.packs[pack.level].name}</Text>
           <Text style={[styles.hint, { color: tile.fg }]}>{messages.packs[pack.level].hint}</Text>
@@ -198,7 +201,12 @@ const styles = StyleSheet.create({
   hint: { fontSize: 14, opacity: 0.85, marginTop: 2 },
   mosaic: { flexDirection: 'row', gap: 4 },
   block: { width: 14, height: 14, borderRadius: 4 },
-  cardBottom: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  cardBottom: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
   count: { fontFamily: display.bold, fontSize: 15, flexShrink: 1 },
   action: {
     flexDirection: 'row',

@@ -1,15 +1,21 @@
 import { Ionicons } from '@expo/vector-icons';
 import { memo } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { MAX_TEXT_SCALE, Text } from './AppText';
 import { Word } from '../domain/entities/Word';
 import { messages } from '../i18n';
 import { tileFor, useAppColors } from '../theme/colors';
 import { HIT_SLOP, RADIUS } from '../theme/layout';
 import { display } from '../theme/type';
+import { fitFontSize } from '../utils/fitFontSize';
 
 const CHECK_ICON_SIZE = 16;
 const DELETE_ICON_SIZE = 20;
 const LEARNED_OPACITY = 0.45;
+const TERM_SIZE = 19;
+const TERM_MIN_SIZE = 13;
+// Satırda kelimenin dışında kalan her şey: boşluklar, karo, onay ve sil düğmeleri.
+const TERM_SIDE_SPACE = 206;
 
 type Props = {
   word: Word;
@@ -22,6 +28,13 @@ function WordListItemBase({ word, onEdit, onDelete, onToggle }: Props) {
   const c = useAppColors();
   const { id, term, translation, isLearned } = word;
   const tile = tileFor(c, id);
+  const { width, fontScale } = useWindowDimensions();
+  const termSize = fitFontSize(
+    term,
+    (width - TERM_SIDE_SPACE) / Math.min(fontScale, MAX_TEXT_SCALE),
+    TERM_SIZE,
+    TERM_MIN_SIZE,
+  );
   return (
     <View style={[styles.row, { backgroundColor: c.paper }]}>
       <Pressable
@@ -41,7 +54,10 @@ function WordListItemBase({ word, onEdit, onDelete, onToggle }: Props) {
           </Text>
         </View>
         <View style={styles.content}>
-          <Text numberOfLines={2} style={[styles.term, { color: isLearned ? c.muted : c.text }]}>
+          <Text
+            numberOfLines={2}
+            style={[styles.term, { color: isLearned ? c.muted : c.text, fontSize: termSize }]}
+          >
             {term}
           </Text>
           <Text numberOfLines={2} style={[styles.translation, { color: c.muted }]}>
@@ -93,7 +109,7 @@ const styles = StyleSheet.create({
   tile: { width: 52, height: 52, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   initial: { fontFamily: display.heavy, fontSize: 24 },
   content: { flex: 1, gap: 1 },
-  term: { fontFamily: display.bold, fontSize: 19 },
+  term: { fontFamily: display.bold },
   translation: { fontSize: 15, lineHeight: 20 },
   check: {
     width: 28,

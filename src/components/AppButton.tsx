@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
+import { Text } from './AppText';
 import { useAppColors } from '../theme/colors';
 import { DISABLED_OPACITY, PRESSED_OPACITY, RADIUS } from '../theme/layout';
 import { display } from '../theme/type';

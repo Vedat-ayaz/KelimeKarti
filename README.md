@@ -1,6 +1,6 @@
 # CardMemo — Kelime Kartı
 
-CardMemo, yabancı kelimeleri Türkçe karşılıklarıyla cihazda saklayan ve karıştırılmış kartlarla tekrar ettiren, iOS ve Android uyumlu çevrimdışı bir Expo uygulamasıdır. Üyelik, backend veya internet bağlantısı gerektirmez.
+CardMemo, yabancı kelimeleri Türkçe karşılıklarıyla cihazda saklayan ve karıştırılmış kartlarla tekrar ettiren, iOS ve Android uyumlu çevrimdışı bir Expo uygulamasıdır. Üyelik ya da backend gerektirmez; çalışmak için internet gerekmez (iOS'ta yalnızca açılışta yeni sürüm kontrolü yapılır).
 
 ## Kurulum
 

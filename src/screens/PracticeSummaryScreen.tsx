@@ -1,7 +1,8 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useEffect } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { Text } from '../components/AppText';
 import { AppButton } from '../components/AppButton';
 import { strings } from '../constants/appStrings';
 import { RootStackParamList } from '../navigation/types';
@@ -10,8 +11,11 @@ import { useWordsStore } from '../stores/useWordsStore';
 import { useAppColors } from '../theme/colors';
 import { RADIUS, SCREEN_PADDING } from '../theme/layout';
 import { display } from '../theme/type';
+import { fitFontSize } from '../utils/fitFontSize';
 import { maybeRequestReview } from '../utils/reviewPrompt';
 import { screenText } from './screenText';
+
+const HERO_PADDING = 28;
 
 type Props = NativeStackScreenProps<RootStackParamList, 'PracticeSummary'>;
 
@@ -22,6 +26,14 @@ export function PracticeSummaryScreen({ navigation, route }: Props) {
   const start = usePracticeStore((s) => s.start);
   const remaining = words.filter((w) => !w.isLearned).length;
   const { shown, known, unknown } = route.params;
+  const { width } = useWindowDimensions();
+  // "500 / 500" tek satırda kalmalı; " / " yerine üç rakam sayılır.
+  const scoreSize = fitFontSize(
+    `${known}000${shown}`,
+    width - 2 * (SCREEN_PADDING + HERO_PADDING),
+    96,
+    40,
+  );
   useEffect(() => {
     void maybeRequestReview(shown > 0 && known >= shown / 2);
   }, [shown, known]);
@@ -46,7 +58,11 @@ export function PracticeSummaryScreen({ navigation, route }: Props) {
           <Text style={[styles.title, { color: hero.fg }]}>{screenText.practiceDone}</Text>
           <Text
             accessibilityLabel={screenText.scoreLabel(shown, known)}
-            style={[styles.score, { color: hero.fg }]}
+            allowFontScaling={false}
+            style={[
+              styles.score,
+              { color: hero.fg, fontSize: scoreSize, lineHeight: scoreSize + 8 },
+            ]}
           >
             {known}
             <Text style={styles.scoreTotal}> / {shown}</Text>
@@ -77,15 +93,9 @@ const styles = StyleSheet.create({
   safe: { flex: 1, paddingHorizontal: SCREEN_PADDING, paddingBottom: 12 },
   scroll: { flex: 1 },
   center: { flexGrow: 1, justifyContent: 'center', gap: 14, paddingVertical: 12 },
-  hero: { borderRadius: RADIUS.card + 6, padding: 28, overflow: 'hidden' },
+  hero: { borderRadius: RADIUS.card + 6, padding: HERO_PADDING, overflow: 'hidden' },
   title: { fontFamily: display.bold, fontSize: 18, opacity: 0.9 },
-  score: {
-    fontFamily: display.heavy,
-    fontSize: 96,
-    lineHeight: 104,
-    letterSpacing: -4,
-    marginTop: 8,
-  },
+  score: { fontFamily: display.heavy, letterSpacing: -4, marginTop: 8 },
   scoreTotal: { opacity: 0.55 },
   scoreLabel: { fontFamily: display.bold, fontSize: 20, opacity: 0.9 },
   rows: { gap: 10 },

@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { MAX_TEXT_SCALE, Text } from '../../components/AppText';
 import { FilterTabs } from '../../components/FilterTabs';
 import { strings } from '../../constants/appStrings';
 import { WordFilter } from '../../stores/useWordsStore';
@@ -104,7 +105,9 @@ function DeckCard({ poolSize, onPress }: { poolSize: number; onPress(): void }) 
           { backgroundColor: front.bg, transform: [{ scale: pressed ? 0.985 : 1 }] },
         ]}
       >
-        <Text style={[styles.deckCount, { color: front.fg }]}>{poolSize}</Text>
+        <Text allowFontScaling={false} style={[styles.deckCount, { color: front.fg }]}>
+          {poolSize}
+        </Text>
         <View style={styles.deckFoot}>
           <View>
             <Text style={[styles.deckTitle, { color: front.fg }]}>{strings.startPractice}</Text>
@@ -221,6 +224,7 @@ function SearchField({ value, onChange }: { value: string; onChange(value: strin
     <View style={[styles.searchBox, { backgroundColor: c.paper }]}>
       <Ionicons name="search" size={SEARCH_ICON_SIZE} color={c.muted} />
       <TextInput
+        maxFontSizeMultiplier={MAX_TEXT_SCALE}
         accessibilityLabel={strings.search}
         value={value}
         onChangeText={onChange}
